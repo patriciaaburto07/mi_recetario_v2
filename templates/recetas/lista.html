@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-list me-2 text-success"></i>{{ titulo }}</h2>
+    <span class="badge bg-secondary">{{ recetas|length }} recetas</span>
+</div>
+
+{% if recetas %}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white align-middle">
+        <thead class="table-success">
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Descripción</th>
+                <th>Dificultad</th>
+                <th>Tiempo</th>
+                <th>Porciones</th>
+                <th>Categoría</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in recetas %}
+            <tr>
+                <td class="text-center">{{ r.id }}</td>
+                <td><strong>{{ r.titulo }}</strong></td>
+                <td>{{ r.descripcion|truncate(40) or 'Sin descripción' }}</td>
+                <td>
+                    {% if r.dificultad == 'Fácil' %}
+                        <span class="badge bg-success">Fácil</span>
+                    {% elif r.dificultad == 'Media' %}
+                        <span class="badge bg-warning text-dark">Media</span>
+                    {% else %}
+                        <span class="badge bg-danger">Difícil</span>
+                    {% endif %}
+                </td>
+                <td class="text-center">{{ r.tiempo_preparacion }} min</td>
+                <td class="text-center">{{ r.porciones }}</td>
+                <td>{{ r.categoria_nombre or '---' }}</td>
+                <td class="text-center">
+                    <a href="/recetas/{{ r.id }}" class="btn btn-sm btn-outline-info" title="Ver">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="/recetas/editar/{{ r.id }}" class="btn btn-sm btn-outline-warning" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <button onclick="confirmarEliminar('recetas', '{{ r.titulo }}', {{ r.id }})"
+                            class="btn btn-sm btn-outline-danger" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>No hay recetas registradas.
+        <a href="/recetas/crear" class="alert-link">Crear la primera</a>
+    </div>
+{% endif %}
+
+<script>
+    function confirmarEliminar(tipo, nombre, id) {
+        if (confirm(`¿Estás seguro de eliminar "${nombre}"?`)) {
+            fetch(`/api/${tipo}/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.mensaje || data.message) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'No se pudo eliminar'));
+                }
+            })
+            .catch(error => {
+                alert('Error al eliminar');
+            });
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="hero-section text-center mb-4">
+    <div class="container">
+        <h1 class="display-4 fw-bold">🍳 Mi Recetario Digital</h1>
+        <p class="lead">Descubre, guarda y comparte tus recetas favoritas</p>
+        <div class="mt-3">
+            <span class="badge bg-light text-dark me-2">
+                <i class="fas fa-book me-1"></i> {{ total_recetas }} recetas
+            </span>
+            <span class="badge bg-light text-dark">
+                <i class="fas fa-tags me-1"></i> {{ categorias|length }} categorías
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-3"><i class="fas fa-star text-warning me-2"></i>Recetas Destacadas</h3>
+    </div>
+    {% if destacadas %}
+        {% for r in destacadas %}
+        <div class="col-md-4 mb-3">
+            <div class="card receta-card shadow-sm h-100" style="background-color: #f4f3af; color: rgb(146, 143, 143); border: 1px solid #3d3d5c;">
+                <div class="card-img-top-placeholder">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ r.titulo }}</h5>
+                    <p class="card-text small text-muted">{{ r.descripcion|truncate(60) }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-{{ get_categoria_color(r.categoria_id) }}">
+                            {{ get_categoria_nombre(r.categoria_id) or 'Sin categoría' }}
+                        </span>
+                        <span class="text-muted small">
+                            <i class="fas fa-heart text-danger"></i> {{ r.likes }}
+                            <i class="fas fa-eye ms-2"></i> {{ r.vistas }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="/recetas/{{ r.id }}" class="btn btn-outline-success btn-sm w-100">Ver receta →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No hay recetas destacadas aún.</div>
+        </div>
+    {% endif %}
+</div>
+
+<hr>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <h3 class="mb-3"><i class="fas fa-clock me-2"></i>Últimas Recetas</h3>
+    </div>
+    {% if recetas %}
+        {% for r in recetas %}
+        <div class="col-md-4 mb-3">
+            <div class="card receta-card shadow-sm h-100" style="background-color: #f4f3af; color: rgb(146, 143, 143); border: 1px solid #3d3d5c;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ r.titulo }}</h5>
+                    <p class="card-text small text-muted">{{ r.descripcion|truncate(60) }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-{{ get_categoria_color(r.categoria_id) }}">
+                            {{ get_categoria_nombre(r.categoria_id) or 'Sin categoría' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="/recetas/{{ r.id }}" class="btn btn-outline-success btn-sm w-100">Ver receta →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No hay recetas registradas aún.</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
